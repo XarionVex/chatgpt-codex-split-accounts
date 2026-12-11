@@ -1,0 +1,9 @@
+# Codex profile folders hold live credentials (auth.json) — never commit them.
+.codex-profiles/
+profiles/
+*/auth.json
+auth.json
+config.toml
+
+# Local test profiles created while developing the scripts
+.test-profiles/

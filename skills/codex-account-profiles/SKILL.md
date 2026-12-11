@@ -1,0 +1,87 @@
+---
+name: codex-account-profiles
+description: Use when the user wants ChatGPT and Codex signed into different accounts, Codex switched to a second account without logging out of ChatGPT, Codex usage balanced across accounts on the same plan, or asks to log out of Codex / log in with another account while keeping ChatGPT history and Projects intact.
+---
+
+# Codex account profiles (split ChatGPT/Codex logins)
+
+The unified ChatGPT/Codex desktop app shares one login between ChatGPT and
+Codex: logging out of Codex logs out of ChatGPT too. **Never** tell the user
+to log out of, or switch accounts inside, the unified app to change the Codex
+account — that disrupts their ChatGPT session, history, and Projects.
+
+Instead, keep the desktop app signed into the primary account (Account A) and
+run the **Codex CLI** with one `CODEX_HOME` profile per account. The CLI
+keeps its login (`auth.json`) under `CODEX_HOME`, so each profile folder is an
+independent login. ChatGPT is never touched.
+
+## Procedure
+
+1. **Confirm prerequisites.** `codex --version` must work (Codex CLI
+   installed). Only proceed with accounts the user is authorized to use
+   (theirs, or seats assigned by their org admin). If authorization is
+   unclear, ask before logging any profile in.
+
+2. **Create profiles** (folders only, no login yet). Default root:
+   `%USERPROFILE%\.codex-profiles\` on Windows, `~/.codex-profiles/` on
+   macOS/Linux; override with `CODEX_PROFILES_ROOT`.
+
+   Windows:
+   ```powershell
+   .\scripts\codex-profile.ps1 add primary
+   .\scripts\codex-profile.ps1 add secondary
+   ```
+   macOS/Linux:
+   ```sh
+   ./scripts/codex-profile.sh add primary
+   ./scripts/codex-profile.sh add secondary
+   ```
+   (If the scripts aren't present, do it manually: create
+   `$root\<name>` and run code with `CODEX_HOME` set to it.)
+
+3. **Log each profile in as its own account.** This is interactive (browser
+   OAuth) — hand it to the user, one profile at a time, signing in as the
+   right account each time:
+   ```powershell
+   .\scripts\codex-profile.ps1 login primary    # user signs in as Account A
+   .\scripts\codex-profile.ps1 login secondary  # user signs in as Account B
+   ```
+
+4. **Run Codex under the desired profile:**
+   ```powershell
+   .\scripts\codex-profile.ps1 run secondary            # interactive
+   .\scripts\codex-profile.ps1 run secondary exec "…"   # non-interactive
+   ```
+   Switching accounts later = running with a different profile. No logout
+   anywhere; the desktop app stays on Account A throughout.
+
+5. **Verify before claiming success:** `list` should show each profile and
+   whether an auth file is present, and `run <profile> --version` should
+   succeed under that profile's `CODEX_HOME`.
+
+## Safety rules (non-negotiable)
+
+- Never read, print, copy, back up, or commit `auth.json` or any token. The
+  scripts only check that the file *exists*. Each profile must complete its
+  own `codex login` on this machine.
+- Never log the user out of the unified desktop app, and never instruct them
+  to, as a way to switch Codex accounts.
+- Don't modify the user's default `~/.codex` — profiles live outside it, so
+  the default remains a fallback.
+- Only use accounts the user is authorized to use; respect the plan's terms.
+  Don't help share accounts or credentials with unauthorized people.
+- If the user specifically needs both surfaces split *inside the unified
+  app*, say plainly that no external workaround can do that (the app is
+  closed-source) and point them to the upstream feature request in
+  `docs/upstream-issue.md` of this repo.
+
+## Troubleshooting
+
+- **`codex` says not logged in:** the profile being run hasn't logged in, or
+  `CODEX_HOME` points somewhere else. Run `list`, then `login <profile>`.
+- **IDE extension still on the old account:** it reads the `CODEX_HOME` of
+  its launch environment. Launch the IDE with `CODEX_HOME` set to the profile
+  folder, or use the CLI.
+- **ChatGPT got logged out:** something acted inside the unified app (the
+  profiles never touch it). Have the user sign ChatGPT back into Account A in
+  the app, then keep all Codex switching in the CLI profiles.
