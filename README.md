@@ -1,7 +1,13 @@
 # ChatGPT + Codex split accounts
 
-Keep ChatGPT signed into **Account A** while Codex runs as **Account B** in the
-unified ChatGPT/Codex desktop app.
+**Main goal: ChatGPT chat must not use the work/Codex allowance — and Codex
+work must not use Account A's ChatGPT allowance.**
+
+Keep ChatGPT signed into **Account A** (primary account, long-lived history
+and Projects) while Codex runs as **Account B** (the work/secondary account
+whose allowance pays for Codex). The two surfaces draw on separate accounts,
+so ordinary ChatGPT chatting never burns Codex/work usage, and agentic Codex
+work never burns the primary account's ChatGPT allowance.
 
 ## What this repo is — and is not
 
@@ -19,7 +25,9 @@ What *can* be done today, and what this repo contains:
    account. The CLI stores its login under `CODEX_HOME`, so pointing
    `CODEX_HOME` at a profile folder gives Codex its own independent login —
    while the desktop app (and therefore ChatGPT) stays exactly as it is,
-   signed into your primary account, untouched.
+   signed into your primary account, untouched. In this setup ChatGPT chat
+   draws only on Account A's ChatGPT allowance, and all Codex/work usage
+   draws only on the Codex profile's account (Account B) allowance.
 
 ## Why this is needed
 
@@ -30,7 +38,19 @@ account when needed — e.g. to balance Codex usage across authorized users on
 the same Business plan, each with their own Codex allowance.
 
 In the unified app, logging out of Codex also logs out of ChatGPT, and signing
-back in changes both surfaces together.
+back in changes both surfaces together. That couples the allowances: using
+the app for ChatGPT chat and for Codex work draws on the *same* signed-in
+account. The main goal here is the opposite separation:
+
+| Surface | Account | Allowance it draws on |
+| --- | --- | --- |
+| ChatGPT chat (history, Projects) | Account A — primary | Account A's ChatGPT allowance only |
+| Codex (CLI / work) | Account B — secondary/work | Account B's Codex/work allowance only |
+
+ChatGPT chatting on Account A must not consume the work/Codex allowance, and
+Codex work on Account B must not consume Account A's ChatGPT allowance. When
+Account B's Codex allowance runs out, Codex switches to the next authorized
+profile — ChatGPT on Account A is never logged out or moved.
 
 ## Quick start (workaround)
 
@@ -67,7 +87,10 @@ macOS/Linux (bash):
 
 Leave the unified desktop app alone throughout. ChatGPT stays on Account A
 because nothing in this workflow touches it — the profiles only affect the
-`codex` CLI process you launch with them.
+`codex` CLI process you launch with them. That is exactly what protects the
+allowances: ChatGPT chat in the app draws on Account A's ChatGPT allowance
+only (never the work/Codex allowance), and every `run` invocation draws on
+the selected profile account's Codex allowance only.
 
 ### Or set it once per shell
 
@@ -83,9 +106,10 @@ To go back to the default profile, unset it: `Remove-Item Env:CODEX_HOME`
 ## Using the skill
 
 [`skills/codex-account-profiles/`](skills/codex-account-profiles/SKILL.md)
-packages this workflow as a Claude skill: ask Claude to "switch Codex to my
-second account without logging out of ChatGPT" and it will follow the
-profile procedure below instead of logging you out of the unified app.
+packages this workflow as a Claude skill: ask Claude to "keep ChatGPT chat
+off my Codex/work allowance" or "switch Codex to my second account without
+logging out of ChatGPT" and it will follow the profile procedure below
+instead of logging you out of the unified app.
 
 Install it into your skills directory:
 
@@ -108,7 +132,7 @@ With the GitHub CLI:
 
 ```powershell
 gh issue create -R openai/codex `
-  --title "Allow unified ChatGPT/Codex app to keep ChatGPT and Codex signed into different accounts" `
+  --title "Keep ChatGPT chat off the Codex/work allowance: allow ChatGPT and Codex on different accounts in the unified app" `
   --body-file docs/upstream-issue.md
 ```
 
@@ -157,5 +181,7 @@ scripts/
 [#34111](https://github.com/openai/codex/issues/34111) asks for an account
 switcher and separation of Codex history from ChatGPT history. This request is
 narrower and different: a switcher that changes the *whole* app still forces
-ChatGPT and Codex onto one account at a time. What's needed is two
-independent, concurrent sessions — one per surface.
+ChatGPT and Codex onto one account at a time — and still couples their
+allowances. What's needed is two independent, concurrent sessions, one per
+surface, so ChatGPT chat draws only on the primary account's ChatGPT allowance
+and Codex work draws only on the work account's Codex allowance.
