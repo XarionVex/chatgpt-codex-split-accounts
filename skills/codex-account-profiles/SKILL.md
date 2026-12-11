@@ -1,6 +1,6 @@
 ---
 name: codex-account-profiles
-description: Use when the user's main goal is that ChatGPT chat must not use the work/Codex allowance (and Codex work must not use the primary account's ChatGPT allowance); when they want ChatGPT and Codex signed into different accounts, Codex switched to a second account without logging out of ChatGPT, Codex usage balanced across accounts on the same plan, or ask to log out of Codex / log in with another account while keeping ChatGPT history and Projects intact.
+description: Use when the user's main goal is that ChatGPT chat must not use the work/Codex allowance (and Codex work must not use the primary account's ChatGPT allowance); when they want ChatGPT and Codex signed into different accounts, Codex switched to a second account without logging out of ChatGPT, Codex usage balanced across accounts on the same plan, ask to log out of Codex / log in with another account while keeping ChatGPT history and Projects intact, or complain about wrong/missing memory between the two account Gmails and need the shared memory vault synced.
 ---
 
 # Codex account profiles (split ChatGPT/Codex logins)
@@ -73,6 +73,17 @@ selected profile account's Codex allowance.
    whether an auth file is present, and `run <profile> --version` should
    succeed under that profile's `CODEX_HOME`.
 
+6. **Bridge the memories with the shared vault.** Server-side ChatGPT/Codex
+   memory is per-account (per Gmail) and can never be merged — say so
+   plainly. Instead maintain one local vault both sides reference:
+   canonical `%USERPROFILE%\.codex-profiles\shared\memory.md`, repo copy
+   `shared-memory/MEMORY.md`, read via `AGENTS.md` (repo root and each
+   profile folder). Seed/sync with `scripts/sync-memory.ps1|.sh`
+   (`repo-to-local` first run, `local-to-repo` after Codex adds facts,
+   `auto` = newer wins). To move facts out of ChatGPT-on-A, give the user
+   the export prompt in `docs/memory-sync.md`, paste the result into the
+   vault, then sync. Never promise merged server memory.
+
 ## Safety rules (non-negotiable)
 
 - Never read, print, copy, back up, or commit `auth.json` or any token. The
@@ -93,6 +104,9 @@ selected profile account's Codex allowance.
 - Never advise running Codex work inside the unified app under the primary
   account when the user's goal is to preserve that account's ChatGPT
   allowance — route Codex work through the CLI profiles instead.
+- The shared memory vault holds facts only — never tokens, passwords, or
+  `auth.json` contents; run `sync-memory` after edits so repo and canonical
+  copies don't drift.
 
 ## Troubleshooting
 
@@ -104,3 +118,8 @@ selected profile account's Codex allowance.
 - **ChatGPT got logged out:** something acted inside the unified app (the
   profiles never touch it). Have the user sign ChatGPT back into Account A in
   the app, then keep all Codex switching in the CLI profiles.
+- **"Wrong memory" / Codex doesn't know what ChatGPT knows:** expected —
+  server memory is per-Gmail and cannot merge. Use the shared vault:
+  export from ChatGPT-on-A (prompt in `docs/memory-sync.md`), paste into
+  `shared-memory/MEMORY.md`, run `sync-memory.ps1 repo-to-local`; Codex
+  reads it via `AGENTS.md`. Reverse with `local-to-repo` after Codex work.

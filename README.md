@@ -155,13 +155,32 @@ the two surfaces to be signed into different accounts at the same time.
 | IDE extension still uses the old account | The extension uses the `CODEX_HOME` of its launching environment (usually `~/.codex`). Launch your IDE with `CODEX_HOME` set to the profile folder, or keep using the CLI. |
 | ChatGPT app got logged out | Something logged out in the unified app itself — the workaround never touches it. Sign ChatGPT back into Account A in the app, then do all Codex switching via the CLI profiles. |
 | Profile folder elsewhere? | Set `CODEX_PROFILES_ROOT` (both scripts) to choose where profiles live. Default: `%USERPROFILE%\.codex-profiles\` / `~/.codex-profiles/`. |
+| "Wrong memory": Codex doesn't know what ChatGPT knows | Expected — server memory is per-Gmail and can't merge. Use the shared vault: see below. |
+
+## Memory between the two accounts (the bridge)
+
+With two Gmails, server-side memories stay separate (A's ChatGPT memory does
+not flow into B's Codex). The fix is one local vault both sides read:
+
+- Canonical: `%USERPROFILE%\.codex-profiles\shared\memory.md`
+- Repo copy: [`shared-memory/MEMORY.md`](shared-memory/MEMORY.md)
+- Codex reads it via [`AGENTS.md`](AGENTS.md) (repo root + each profile folder)
+- Sync: `.\scripts\sync-memory.ps1` (`repo-to-local` / `local-to-repo` / `auto`)
+
+Full guide + copy-paste export/import prompts for ChatGPT:
+[`docs/memory-sync.md`](docs/memory-sync.md). Never store tokens or
+credentials in the vault — facts, preferences, and decisions only.
 
 ## Repo layout
 
 ```
 README.md                  this file
+AGENTS.md                  tells local agents to read the shared memory vault
+shared-memory/
+  MEMORY.md                shared memory vault (repo copy)
 docs/
   default-prompt.md        paste-in ChatGPT prompt: Chat/Codex/Work never unified
+  memory-sync.md           cross-account memory bridge + export/import prompts
   upstream-issue.md        full feature request filed as openai/codex#67274
   upstream-issue-short.md  condensed version of the same request
 skills/
@@ -170,6 +189,8 @@ skills/
 scripts/
   codex-profile.ps1        Windows profile manager (add/list/login/run)
   codex-profile.sh         macOS/Linux profile manager
+  sync-memory.ps1          sync shared memory vault (repo <-> local)
+  sync-memory.sh           macOS/Linux equivalent
   install-skill.ps1        install the skill into ~/.claude/skills
   install-skill.sh         macOS/Linux equivalent
 ```
