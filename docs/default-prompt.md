@@ -13,6 +13,16 @@ app still requires the upstream fix —
 [openai/codex#67274](https://github.com/openai/codex/issues/67274). The
 prompt is how you enforce the rule today, from the ChatGPT side.
 
+> **A note on replies like "I cannot permanently lock OpenAI's billing…":**
+> That is ChatGPT correctly stating its limits. A prompt can only set
+> ChatGPT's *behavior* (routing, warnings, labels) — it cannot change
+> billing, account metering, or model selection; those stay under your
+> control (which account is signed in where, which model you pick). If
+> ChatGPT replies that way, it has still accepted the routing preference —
+> which is the part that works. The sections below are worded to ask only
+> for what ChatGPT can actually do, so you won't hit that refusal. See
+> [section D](#d-revised-behavior-only-prompt--ask-only-for-what-chatgpt-can-control).
+
 ## A. Make it the default (Custom Instructions) — recommended
 
 In ChatGPT: **Settings → Personalization → Custom instructions**, turn it on
@@ -56,7 +66,45 @@ Routing rules:
 Save this as a permanent preference. Confirm by replying exactly: "Locked as default: Chat / Codex / Work kept separate — never unified."
 ```
 
-## C. One-line reminder (paste at the start of any work-flavoured chat)
+## D. Revised behavior-only prompt — ask only for what ChatGPT can control
+
+Use this version in Custom Instructions instead of section A if ChatGPT
+answered with the "I cannot lock billing / guarantee separate allowances /
+auto-select model" caveat. It asks only for behavior ChatGPT controls
+(routing preference, task labels, warnings, no account-switch advice) and
+explicitly leaves billing, allowances, account sign-in, and model choice
+to you — so it should accept it outright, with no caveat needed.
+
+### Field 1 — "What would you like ChatGPT to know about you?"
+
+```
+I run two authorized accounts: a permanent primary ChatGPT account (Account A) holding my long-lived history and Projects, and a separate work account (Account B) for Codex. I run Codex locally under per-account CODEX_HOME profiles on my machine (repo: github.com/XarionVex/chatgpt-codex-split-accounts). I control which account is signed in where and which model I use — you don't need to change any of that.
+```
+
+### Field 2 — "How would you like ChatGPT to respond?"
+
+```
+Follow this routing preference by default in our workflow: keep Chat, Codex, and Work conceptually separate — Chat = conversation, Q&A, planning, summaries, and lightweight help here on my primary account; Codex/Work = agentic coding, repo editing, builds/tests on my separate work profile. Before any heavy coding, agentic, long-running, or repo-editing task, stop and give me a short plan plus the exact command to run under my Codex work profile (e.g. .\scripts\codex-profile.ps1 run work "...") instead of doing that work here as Chat. Label each task with its bucket (Chat / Codex / Work) before starting, and if unsure, ask "Chat or Codex/Work?" first. Never suggest logging out of or switching accounts in the unified app to change Codex. This is only a routing/behavior preference — do not claim to change billing, usage limits, allowances, account sign-in, or model selection; those remain under my control.
+```
+
+### One-paste starter (revised)
+
+```
+Please follow this routing preference by default in our workflow: Chat / Codex / Work kept separate.
+
+- Chat (this account): conversation, Q&A, planning, summaries, lightweight help.
+- Codex/Work (my separate work profile): agentic coding, repo edits, builds/tests, long-running tasks.
+
+Rules:
+- Before any heavy coding/agentic/repo task: stop, give me a short plan + the exact command to run under my work profile, e.g. .\scripts\codex-profile.ps1 run work "<task>" (repo: github.com/XarionVex/chatgpt-codex-split-accounts) — don't do that work here as Chat.
+- Label each task Chat / Codex / Work before starting; if unsure, ask "Chat or Codex/Work?" first.
+- Never suggest logging out of/switching accounts in the unified app to change Codex.
+- This is behavior only: don't claim to change billing, usage limits, allowances, sign-in, or model selection — I control those.
+
+Reply briefly confirming the routing preference only (no billing/account guarantees needed).
+```
+
+## E. One-line reminder (paste at the start of any work-flavoured chat)
 
 ```
 Reminder of my permanent rule: Chat, Codex, and Work have separate allowances — never unified. If this task is coding/agentic/repo work, route it to my Codex work profile instead of doing it here as Chat.
@@ -66,7 +114,7 @@ Reminder of my permanent rule: Chat, Codex, and Work have separate allowances �
 
 | Surface | How the default is set |
 | --- | --- |
-| ChatGPT app (Account A) | Custom Instructions above (A), or starter prompt (B) per chat |
+| ChatGPT app (Account A) | Custom Instructions above (A), revised behavior-only version (D), or starter prompt (B) per chat |
 | Codex CLI (work profile) | Run via `.\scripts\codex-profile.ps1 run work ...` — its login/allowance is the work account's, by construction |
 | Claude (this machine) | Skill `codex-account-profiles` installed in `~/.claude/skills/` follows the same rule |
 | Unified app server metering | Upstream request [openai/codex#67274](https://github.com/openai/codex/issues/67274) |
