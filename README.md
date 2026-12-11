@@ -119,25 +119,17 @@ Install it into your skills directory:
 
 macOS/Linux: `./scripts/install-skill.sh`
 
-## Filing the upstream request
+## Upstream request
 
-Copy [`docs/upstream-issue.md`](docs/upstream-issue.md) into a new issue on
-[openai/codex](https://github.com/openai/codex/issues) (or ChatGPT support /
-in-app feedback), keeping the link to
-[#34111](https://github.com/openai/codex/issues/34111) — that issue asks for a
-whole-app switcher, which does **not** satisfy the need for the two surfaces
-to be signed into different accounts at the same time.
-
-With the GitHub CLI:
-
-```powershell
-gh issue create -R openai/codex `
-  --title "Keep ChatGPT chat off the Codex/work allowance: allow ChatGPT and Codex on different accounts in the unified app" `
-  --body-file docs/upstream-issue.md
-```
-
-(That command is for you to run when you're ready to file it — this repo does
-not file anything on your behalf.)
+Filed as [openai/codex#67274](https://github.com/openai/codex/issues/67274) —
+"Keep ChatGPT chat off the Codex/work allowance: allow ChatGPT and Codex on
+different accounts in the unified app". The filed text is preserved at
+[`docs/upstream-issue.md`](docs/upstream-issue.md) (shorter version:
+[`docs/upstream-issue-short.md`](docs/upstream-issue-short.md)) so you can
+re-file or adapt it via ChatGPT support / in-app feedback if needed. It keeps
+the link to [#34111](https://github.com/openai/codex/issues/34111) — that
+issue asks for a whole-app switcher, which does **not** satisfy the need for
+the two surfaces to be signed into different accounts at the same time.
 
 ## Rules that keep this safe
 
