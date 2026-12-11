@@ -28,6 +28,11 @@ What *can* be done today, and what this repo contains:
    signed into your primary account, untouched. In this setup ChatGPT chat
    draws only on Account A's ChatGPT allowance, and all Codex/work usage
    draws only on the Codex profile's account (Account B) allowance.
+3. **A paste-in default prompt for ChatGPT**
+   ([`docs/default-prompt.md`](docs/default-prompt.md)): lock
+   **Chat / Codex / Work as three separate allowances — never unified** —
+   via Custom Instructions (applies to every chat) as the persistent
+   default.
 
 ## Why this is needed
 
@@ -156,7 +161,8 @@ the two surfaces to be signed into different accounts at the same time.
 ```
 README.md                  this file
 docs/
-  upstream-issue.md        full feature request, ready to file upstream
+  default-prompt.md        paste-in ChatGPT prompt: Chat/Codex/Work never unified
+  upstream-issue.md        full feature request filed as openai/codex#67274
   upstream-issue-short.md  condensed version of the same request
 skills/
   codex-account-profiles/
