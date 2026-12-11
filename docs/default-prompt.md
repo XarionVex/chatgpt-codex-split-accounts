@@ -104,7 +104,47 @@ Rules:
 Reply briefly confirming the routing preference only (no billing/account guarantees needed).
 ```
 
-## E. One-line reminder (paste at the start of any work-flavoured chat)
+## E. Confirmation audit prompt — verify we got what we intended
+
+Paste this into ChatGPT to have it audit the setup. Because ChatGPT cannot
+see your machine, this prompt first makes it confirm the intended design,
+then judge pass/fail **only** from evidence you paste back (terminal output
++ which account the browser/app shows). It must not claim it verified your
+local files itself.
+
+```
+AUDIT REQUEST — CONFIRM WE GOT WHAT WE INTENDED (do not just agree with me)
+
+Intended design to verify:
+1. BROWSER / DESKTOP CHATGPT = my primary Account A only. Its history and Projects stay here. Chatting here must use Account A's ChatGPT allowance only — never the Codex/work allowance.
+2. CODEX CLI (local terminal) runs under a separate profile named "work" with CODEX_HOME=%USERPROFILE%\.codex-profiles\work, logged in as my separate work/secondary Account B. All Codex/work usage goes through: .\scripts\codex-profile.ps1 run work ...  (repo: github.com/XarionVex/chatgpt-codex-split-accounts — you may browse it, but you cannot see my machine, files, or sign-ins).
+3. My default ~/.codex was NOT modified, and the unified desktop app must NOT be used for Codex work under Account A (that would unify the limits again).
+
+Your job:
+A) First, in 3 short lines, restate the intended design above in your own words and state honestly what you can and cannot verify (you can judge text/evidence I paste and anything you browse; you cannot inspect my terminal, folders, browser session, or accounts).
+B) Then give a PASS/FAIL checklist. Mark each item PASS, FAIL, or NOT PROVEN based ONLY on the evidence I paste after this prompt (I will paste: (i) output of `.\scripts\codex-profile.ps1 list`, (ii) output of `.\scripts\codex-profile.ps1 run work --version`, and (iii) which account my browser/app ChatGPT shows):
+   1. Work profile exists and is logged in.
+   2. Codex runs successfully under the work profile.
+   3. Browser/desktop ChatGPT is signed into my primary Account identity (judge only from what I paste — if I paste no account identity, mark NOT PROVEN).
+   4. No instruction in my setup tells me to do Codex work inside the unified app under Account A.
+C) End with exactly one verdict line: "VERDICT: PASS — intended separation achieved" OR "VERDICT: NOT PROVEN/FAIL — <the single most important missing evidence or fix>". Do not soften a FAIL. Never claim you verified my local machine, billing, allowances, or sign-ins — those are under my control and outside what a chat prompt can prove.
+```
+
+### Evidence to paste after the prompt (run these first)
+
+```powershell
+.\scripts\codex-profile.ps1 list
+.\scripts\codex-profile.ps1 run work --version
+```
+
+Then tell ChatGPT which account `chatgpt.com` / the desktop app currently
+shows (primary vs. work) — paste no emails, tokens, or `auth.json` contents,
+account *identity labels* (primary/work) only. A "PASS" means the intended
+**routing/separation setup** matches the evidence; server-side unified-app
+metering separation still depends on
+[openai/codex#67274](https://github.com/openai/codex/issues/67274).
+
+## F. One-line reminder (paste at the start of any work-flavoured chat)
 
 ```
 Reminder of my permanent rule: Chat, Codex, and Work have separate allowances — never unified. If this task is coding/agentic/repo work, route it to my Codex work profile instead of doing it here as Chat.
@@ -114,7 +154,7 @@ Reminder of my permanent rule: Chat, Codex, and Work have separate allowances �
 
 | Surface | How the default is set |
 | --- | --- |
-| ChatGPT app (Account A) | Custom Instructions above (A), revised behavior-only version (D), or starter prompt (B) per chat |
+| ChatGPT app (Account A) | Custom Instructions above (A), revised behavior-only version (D), starter prompt (B) per chat, or confirmation audit (E) |
 | Codex CLI (work profile) | Run via `.\scripts\codex-profile.ps1 run work ...` — its login/allowance is the work account's, by construction |
 | Claude (this machine) | Skill `codex-account-profiles` installed in `~/.claude/skills/` follows the same rule |
 | Unified app server metering | Upstream request [openai/codex#67274](https://github.com/openai/codex/issues/67274) |
